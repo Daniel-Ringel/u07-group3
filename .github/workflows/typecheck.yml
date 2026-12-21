@@ -1,5 +1,5 @@
 name: Typecheck
-run-name: Performing typecheck on {{ github.repository }}
+run-name: Performing typecheck on ${{ github.repository }}
 on:
   push:
     branches: [main, dev]
