@@ -2,9 +2,9 @@ name: Typecheck
 run-name: Performing typecheck on {{ github.repository }}
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   typecheck:
