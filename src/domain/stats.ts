@@ -22,23 +22,23 @@ export function bestDay(days: Day[]): Day | undefined {
 
 export function longestRun(days: Day[]): number {
   let currentRun: number = 0;
-  let highestRun: number = 0;
+  let longestRun: number = 0;
   days.forEach((day) => {
     if(day.count > 0) {
       // Om en commit gjordes, förläng sviten
       currentRun++
     }else{
       // Kontrollera om högre än nuvarande highestRun
-      if(currentRun > highestRun) {
+      if(currentRun > longestRun) {
         // Om så, ersätt
-        highestRun = currentRun
+        longestRun = currentRun
         return
       }
       // Återställ
       currentRun = 0
     }
   })
-  return highestRun
+  return longestRun
 }
 
 export function mostUsedLanguage(repos: Repo[]): string | undefined {
