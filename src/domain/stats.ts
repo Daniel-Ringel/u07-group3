@@ -1,4 +1,5 @@
-import type { Day } from "./year";
+import type { Day, Repo } from "./year";
+import type { Dictionary } from "./types";
 
 // Statistiken räknas fram här, med rena funktioner:
 // samma data in ger alltid samma svar ut.
@@ -17,6 +18,49 @@ export function bestDay(days: Day[]): Day | undefined {
     }
   })
   return foundBestDay
+}
+
+export function longestRun(days: Day[]): number {
+  let currentRun: number = 0;
+  let highestRun: number = 0;
+  days.forEach((day) => {
+    if(day.count > 0) {
+      // Om en commit gjordes, förläng sviten
+      currentRun++
+    }else{
+      // Kontrollera om högre än nuvarande highestRun
+      if(currentRun > highestRun) {
+        // Om så, ersätt
+        highestRun = currentRun
+        return
+      }
+      // Återställ
+      currentRun = 0
+    }
+  })
+  return highestRun
+}
+
+export function mostUsedLanguage(repos: Repo[]): string | undefined {
+  let foundLanguages: Dictionary<number>;
+  repos.forEach((repo) => {
+    foundLanguages[repo.language] = foundLanguages[repo.language] ? foundLanguages[repo.language]++ : 1
+  })
+
+  let topLanguage: {
+    language: string,
+    count: number
+  } | undefined = undefined;
+  for(let language in foundLanguages) {
+    if(!topLanguage || foundLanguages[language] >= topLanguage.count) {
+      topLanguage = {
+        language: language,
+        count: foundLanguages[language]
+      }
+    }
+  }
+
+  return topLanguage?.language
 }
 
 export function total(days: Day[]): number {
