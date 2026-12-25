@@ -8,23 +8,12 @@
 
 import { log_message, type Dictionary, type TestSuite } from "./common.ts"
 
-import {
-     test_bestDay,
-     test_longestRun,
-     test_mostUsedLanguage
-} from "./test_stats.ts"
+// Importing suites from test modules
+import { default as statsSuite } from "./modules/test_stats.ts"
 
-
-const testSuites: Dictionary<TestSuite> = {
-    // Suite
-    'stats': {
-        tests:[
-            test_bestDay,
-            test_longestRun,
-            test_mostUsedLanguage
-        ]
-    }
-}
+const testSuites: TestSuite[] = [
+    statsSuite.suite
+]
 
 
 export function run_all_tests(): void {
