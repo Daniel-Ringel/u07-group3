@@ -34,11 +34,27 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number): void {
-  const number = text("p", `${total} bidrag`);
+export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number): void {
+  if(!total || !bestDay || !topLanguage || !longestRun) {
+    renderError(root, `Hittade inte data:n för ${login}`)
+    return
+  }
+  
+  const number = text("p", `${total} bidrag!`);
   number.className = "number";
+  
+  const bestDayElement = text("p", `${bestDay} var din bästa dag!`);
+  const topLanguageElement = text("p", `${topLanguage} använde du mest!`);
+  const longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`)
 
-  root.replaceChildren(text("h1", `${login}, året i kod`), number, link("Ett år till", "#/"));
+  root.replaceChildren(
+    text("h1", `${login}, året i kod`), 
+    number, 
+    link("Ett år till", "#/"),
+    bestDayElement,
+    topLanguageElement,
+    longestRunElement
+  );
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {
