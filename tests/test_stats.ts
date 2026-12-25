@@ -27,7 +27,3 @@ export function test_bestDay(): void {
     log_message("info", "Testing bestDay")
     assert("bestDay", bestDay(fake.days)?.date, "==", "2026-12-09")
 }
-
-test_mostUsedLanguage()
-test_longestRun()
-test_bestDay()
