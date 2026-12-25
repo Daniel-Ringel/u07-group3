@@ -6,7 +6,7 @@
  * @author @lumiwyou
  */
 
-import type { Dictionary, TestFn, TestSuite } from "./common"
+import { log_message, type Dictionary, type TestSuite } from "./common.ts"
 
 import {
      test_bestDay,
@@ -30,6 +30,7 @@ const testSuites: Dictionary<TestSuite> = {
 export function run_all_tests(): void {
     for (const suite in testSuites) {
         for (const test of testSuites[suite].tests) {
+            log_message("debug", `Running ${test.name}`)
             test()
         }
     }
