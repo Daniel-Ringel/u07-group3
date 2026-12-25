@@ -55,9 +55,12 @@ export function mostUsedLanguage(repos: Repo[]): string | undefined {
     if(!repo.language) {
       repo.language = "unknown"
     }
-    foundLanguages[repo.language] = foundLanguages[repo.language] ? foundLanguages[repo.language]++ : 1
+    if(!foundLanguages[repo.language]) {
+      foundLanguages[repo.language] = 0
+    }
+    foundLanguages[repo.language] += 1
   })
-
+  
   let topLanguage: {
     language: string,
     count: number
