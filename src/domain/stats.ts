@@ -1,3 +1,11 @@
+/**
+ * @fileoverview Github Statistik
+ * @module src/domain/stats
+ * @requires 
+ * @see {@link doc/stats}
+ * @author @lumiwyou
+ */
+
 import type { Day, Repo } from "./year";
 import type { Dictionary } from "./types";
 
@@ -42,8 +50,11 @@ export function longestRun(days: Day[]): number {
 }
 
 export function mostUsedLanguage(repos: Repo[]): string | undefined {
-  let foundLanguages: Dictionary<number>;
+  let foundLanguages: Dictionary<number> = {};
   repos.forEach((repo) => {
+    if(!repo.language) {
+      repo.language = "unknown"
+    }
     foundLanguages[repo.language] = foundLanguages[repo.language] ? foundLanguages[repo.language]++ : 1
   })
 
