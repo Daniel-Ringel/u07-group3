@@ -1,4 +1,4 @@
-export function assert(target: any, variable: any, operation: "==" | ">" | "<" | "!=", condition: any): void {
+export function assert(target: unknown, variable: unknown, operation: "==" | ">" | "<" | "!=", condition: unknown): void {
     let is_true: boolean = false;
     switch(operation) {
         case "==":
