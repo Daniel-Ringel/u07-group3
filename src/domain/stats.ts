@@ -56,7 +56,7 @@ export function mostUsedLanguage(repos: Repo[]): string {
   if(repos.length == 0) {
     return "NO_REPOS"
   }
-  let foundLanguages: Dictionary<number> = {};
+  const foundLanguages: Dictionary<number> = {};
   repos.forEach((repo) => {
     if(!repo.language) {
       repo.language = "unknown"
@@ -70,8 +70,8 @@ export function mostUsedLanguage(repos: Repo[]): string {
   let topLanguage: {
     language: string,
     count: number
-  } | undefined = undefined;
-  for(let language in foundLanguages) {
+  } | undefined;
+  for(const language in foundLanguages) {
     if(!topLanguage || foundLanguages[language] >= topLanguage.count) {
       topLanguage = {
         language: language,
@@ -79,8 +79,12 @@ export function mostUsedLanguage(repos: Repo[]): string {
       }
     }
   }
+  
+  if(!topLanguage) {
+    return "NOT_FOUND"
+  }
 
-  return topLanguage?.language
+  return topLanguage.language
 }
 
 export function total(days: Day[]): number {
