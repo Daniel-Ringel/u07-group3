@@ -1,14 +1,32 @@
-export function assert(target: unknown, variable: unknown, operation: "==" | ">" | "<" | "!=", condition: unknown): void {
+export function assert(target: unknown, variable: unknown, operation: "==" | ">" | "<" | "!=" | ">=" | "<=", condition: unknown): void {
     let is_true: boolean = false;
     switch(operation) {
         case "==":
             is_true = variable == condition
             break
         case ">":
+            if(variable !instanceof Number && variable) {
+                throw Error(`${variable} is not a Number`)
+            }
             is_true = variable > condition
             break
+        case ">=":
+            if(variable !instanceof Number && variable) {
+                throw Error(`${variable} is not a Number`)
+            }
+            is_true = variable >= condition
+            break
         case "<":
+            if(variable !instanceof Number && variable) {
+                throw Error(`${variable} is not a Number`)
+            }
             is_true = variable < condition
+            break
+        case "<=":
+            if(variable !instanceof Number && variable) {
+                throw Error(`${variable} is not a Number`)
+            }
+            is_true = variable <= condition
             break
         case "!=":
             is_true = variable != condition
