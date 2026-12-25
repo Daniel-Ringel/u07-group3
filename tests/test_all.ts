@@ -6,7 +6,7 @@
  * @author @lumiwyou
  */
 
-import { log_message, type Dictionary, type TestSuite } from "./common.ts"
+import { log_message, type TestSuite } from "./common.ts"
 
 // Importing suites from test modules
 import { default as statsSuite } from "./modules/test_stats.ts"
