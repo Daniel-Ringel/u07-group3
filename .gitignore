@@ -9,4 +9,4 @@ dist
 .vscode
 .idea
 pnpm-lock.yaml
-*-lock.json
+package-lock.json
