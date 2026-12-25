@@ -15,17 +15,20 @@ import type { Dictionary } from "./types";
 // Startrepot räknar fram en enda sak: antalet bidrag. Resten skriver ni,
 // till exempel den bästa dagen, den längsta sviten och det mest använda språket.
 
-export function bestDay(days: Day[]): Day | undefined {
-  let foundBestDay: Day | undefined = undefined;
+export function bestDay(days: Day[]): string {
+  if(days.length == 0) {
+    return "NO_DAYS"
+  }
+  let foundBestDay: Day = days[0];
   days.forEach((day) => {
     // Om day.count är högre eller lika med foundBestDay.count tar den över
     // Den sista med lika eller högre tar över sist.
-    if(!foundBestDay || day.count >= foundBestDay.count) {
+    if(day.count >= foundBestDay.count) {
       foundBestDay = day
       return
     }
   })
-  return foundBestDay
+  return foundBestDay.date
 }
 
 export function longestRun(days: Day[]): number {
@@ -49,7 +52,10 @@ export function longestRun(days: Day[]): number {
   return longestRun
 }
 
-export function mostUsedLanguage(repos: Repo[]): string | undefined {
+export function mostUsedLanguage(repos: Repo[]): string {
+  if(repos.length == 0) {
+    return "NO_REPOS"
+  }
   let foundLanguages: Dictionary<number> = {};
   repos.forEach((repo) => {
     if(!repo.language) {
