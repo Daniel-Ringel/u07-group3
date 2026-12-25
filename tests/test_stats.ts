@@ -16,11 +16,18 @@ const fake: Year = await githubFake.getYear("test")
 export function test_mostUsedLanguage(): void {
     log_message("info", "Testing mostUsedLanguage")
     assert("mostUsedLanguage", mostUsedLanguage(fake.repos)?.toLowerCase(), "==", "typescript")
-    log_message("debug", `${mostUsedLanguage(fake.repos)}`)
 }
 
 export function test_longestRun(): void {
+    log_message("info", "Testing longestRun")
+    assert("longestRun", longestRun(fake.days), "==", 5)
+}
 
+export function test_bestDay(): void {
+    log_message("info", "Testing bestDay")
+    assert("bestDay", bestDay(fake.days)?.date, "==", "2026-12-09")
 }
 
 test_mostUsedLanguage()
+test_longestRun()
+test_bestDay()
