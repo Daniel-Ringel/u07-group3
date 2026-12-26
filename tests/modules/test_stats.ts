@@ -6,36 +6,123 @@
  * @author @lumiwyou
  */
 
-import { assert } from "../common.ts"
-import type { TestSuite } from "../common.ts"
+import { assert, log_message } from "../common.ts"
+import type { ComparisonOperator, TestSuite, Dictionary } from "../common.ts"
 import { mostUsedLanguage, longestRun, total, bestDay } from "../../src/domain/stats.ts"
-import type { Year } from "../../src/domain/year"
+import type { Year, Repo, Day } from "../../src/domain/year"
 import { githubFake } from "../../src/data/github-fake.ts"
 
-const fake: Year = await githubFake.getYear("test")
+const original_fake: Year = await githubFake.getYear("test")
 
-function test_mostUsedLanguage(): void {
-    assert("mostUsedLanguage", mostUsedLanguage(fake.repos)?.toLowerCase(), "==", "typescript")
+// prp - pre-processing används i detta fall för att bearbeta input innan den passeras till assert
+// pp  - post-processing
+// [prp] -> func -> [pp] -> if func operator value
+//    good match = continue
+//    bad match = throw error
+// TestCase är tailored till Fakeset<Year>
+// Ex: typescript kommer inte att vara det mest använda språket i ett fakeset där mesta repos använder C++
+//        därför behöver vi definiera TestCase
+interface TestCase {    func: Function,    operator: ComparisonOperator,     value: unknown,     prp: Function | null,    pp: Function | null     }
+
+// Test på givet fakeset
+interface FakesetTest {
+    fakeset: Year,
+    cases: TestCase[]
 }
 
-function test_longestRun(): void {
-    assert("longestRun", longestRun(fake.days), "==", 5)
+// Flera fakeset tester
+const fakesetTests: Dictionary<FakesetTest> = {
+    'normal': {
+        fakeset: original_fake,
+        cases: [
+            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: longestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: bestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
+            {    func: total,                operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+        ]
+    },
+    'zero_commits': {
+        fakeset: ((): Year => {
+            let _fake = structuredClone(original_fake)
+            for (let d in _fake.days) {
+                _fake.days[d].count = 0
+            }
+            return _fake
+        })(),
+        cases: [
+            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: longestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: bestDay,              operator: "==",    value: "no_commits",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
+            {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+        ]
+    },
+    'zero_days_repos': {
+        fakeset: ((): Year => {
+            let _fake = structuredClone(original_fake)
+            _fake.days = []
+            _fake.repos = []
+            return _fake
+        })(),
+        cases: [
+            {    func: mostUsedLanguage,     operator: "==",    value: "no_repos",      prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: longestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: bestDay,              operator: "==",    value: "no_days",       prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
+            {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+        ]
+    },
+    'false_login': {
+        fakeset: ((): Year => {
+            let _fake = structuredClone(original_fake)
+            _fake.login = "thisdoesntexist__22839423084023042234_yet"
+            return _fake
+        })(),
+        cases: [
+            {    func: mostUsedLanguage,     operator: "==",    value: "no_repos",      prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: longestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: bestDay,              operator: "==",    value: "no_days",       prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+        ]
+    },
 }
 
-function test_bestDay(): void {
-    assert("bestDay", bestDay(fake.days), "==", "2026-12-09")
+function runTestCase(tc: TestCase, fs: Year): void {
+    let input: unknown = fs
+    log_message("debug", `IN 1 ${Object.values(input)}`)
+    // Run pre-process
+    if(tc.prp) {
+        input = tc.prp(input)
+    }
+    log_message("debug", `IN 2 ${Object.values(input)}`)
+    
+    // Execute
+    let output: unknown = tc.func(input)
+    log_message("debug", `OUT ${Object.values(output)}`)
+    
+    // Run post-proces
+    if(tc.pp) {
+        output = tc.pp(output)
+    }
+    
+    // Run assertion
+    assert(tc.func.name, output, tc.operator, tc.value)
 }
 
-function test_total(): void {
-    assert("total", total(fake.days), "==", 34)
+function runFakesetTests(): void {
+    // Get fakeset scenario test
+    for (let f in fakesetTests) {
+        const ft = fakesetTests[f]
+        // Get case
+        for (let c in ft.cases) {
+            const tc = ft.cases[c]
+            log_message("log", `Checking if ${tc.func.name} ${tc.operator} ${tc.value} on ${f} fakeset`)
+            runTestCase(tc, ft.fakeset)
+        }
+    }
 }
 
 const suite: TestSuite = {
     tests: [
-        test_total,
-        test_bestDay,
-        test_longestRun,
-        test_mostUsedLanguage
+        runFakesetTests
     ]
 }
 
