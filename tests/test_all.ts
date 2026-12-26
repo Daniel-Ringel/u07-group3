@@ -19,7 +19,7 @@ const testSuites: TestSuite[] = [
 export function run_all_tests(): void {
     for (const suite in testSuites) {
         for (const test of testSuites[suite].tests) {
-            log_message("debug", `Running ${test.name}`)
+            log_message("info", `Running ${test.name}`)
             test()
         }
     }
