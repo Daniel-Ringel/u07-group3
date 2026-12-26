@@ -7,7 +7,7 @@
  */
 
 import { assert, log_message } from "../common.ts"
-import type { ComparisonOperator, TestSuite, Dictionary } from "../common.ts"
+import type { AnyFn, ComparisonOperator, TestSuite, Dictionary } from "../common.ts"
 import { mostUsedLanguage, longestRun, total, bestDay } from "../../src/domain/stats.ts"
 import type { Year, Repo, Day } from "../../src/domain/year"
 import { githubFake } from "../../src/data/github-fake.ts"
@@ -22,7 +22,7 @@ const original_fake: Year = await githubFake.getYear("test")
 // TestCase är tailored till Fakeset<Year>
 // Ex: typescript kommer inte att vara det mest använda språket i ett fakeset där mesta repos använder C++
 //        därför behöver vi definiera TestCase
-interface TestCase {    func: Function,    operator: ComparisonOperator,     value: unknown,     prp: Function | null,    pp: Function | null     }
+interface TestCase {    func: AnyFn,    operator: ComparisonOperator,     value: unknown,     prp: AnyFn | null,    pp: AnyFn | null     }
 
 // Test på givet fakeset
 interface FakesetTest {
@@ -43,8 +43,8 @@ const fakesetTests: Dictionary<FakesetTest> = {
     },
     'zero_commits': {
         fakeset: ((): Year => {
-            let _fake = structuredClone(original_fake)
-            for (let d in _fake.days) {
+            const _fake = structuredClone(original_fake)
+            for (const d in _fake.days) {
                 _fake.days[d].count = 0
             }
             return _fake
@@ -58,7 +58,7 @@ const fakesetTests: Dictionary<FakesetTest> = {
     },
     'zero_days_repos': {
         fakeset: ((): Year => {
-            let _fake = structuredClone(original_fake)
+            const _fake = structuredClone(original_fake)
             _fake.days = []
             _fake.repos = []
             return _fake
@@ -72,7 +72,7 @@ const fakesetTests: Dictionary<FakesetTest> = {
     },
     'false_login': {
         fakeset: ((): Year => {
-            let _fake = structuredClone(original_fake)
+            const _fake = structuredClone(original_fake)
             _fake.login = "thisdoesntexist__22839423084023042234_yet"
             return _fake
         })(),
@@ -90,17 +90,17 @@ function runTestCase(tc: TestCase, fs: Year): void {
     log_message("debug", `IN 1 ${Object.values(input)}`)
     // Run pre-process
     if(tc.prp) {
-        input = tc.prp(input)
+        input = tc.prp(input as never)
     }
     log_message("debug", `IN 2 ${Object.values(input)}`)
     
     // Execute
-    let output: unknown = tc.func(input)
+    let output: unknown = tc.func(input as never)
     log_message("debug", `OUT ${Object.values(output)}`)
     
     // Run post-proces
     if(tc.pp) {
-        output = tc.pp(output)
+        output = tc.pp(output as never)
     }
     
     // Run assertion
@@ -109,10 +109,10 @@ function runTestCase(tc: TestCase, fs: Year): void {
 
 function runFakesetTests(): void {
     // Get fakeset scenario test
-    for (let f in fakesetTests) {
+    for (const f in fakesetTests) {
         const ft = fakesetTests[f]
         // Get case
-        for (let c in ft.cases) {
+        for (const c in ft.cases) {
             const tc = ft.cases[c]
             log_message("log", `Checking if ${tc.func.name} ${tc.operator} ${tc.value} on ${f} fakeset`)
             runTestCase(tc, ft.fakeset)
