@@ -70,6 +70,7 @@ const fakesetTests: Dictionary<FakesetTest> = {
             {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
+    /* FUNGERAR ENBART VID githubLive
     'false_login': {
         fakeset: ((): Year => {
             const _fake = structuredClone(original_fake)
@@ -82,7 +83,7 @@ const fakesetTests: Dictionary<FakesetTest> = {
             {    func: bestDay,              operator: "==",    value: "no_days",       prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
             {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
-    },
+    },*/
 }
 
 function runTestCase(tc: TestCase, fs: Year): void {
