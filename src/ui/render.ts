@@ -43,12 +43,12 @@ export function renderYear(root: HTMLElement, login: string, total: number, best
   let topLanguageElement: HTMLElement;
   let longestRunElement: HTMLElement;
   
-  if(!bestDay) {
+  if(!bestDay || bestDay == "NO_COMMITS" || bestDay == "NO_DAYS") {
     bestDayElement = text("p", "Hittade inte bästa dag")
   }else{
     bestDayElement = text("p", `${bestDay} var din bästa dag!`);
   }
-  if(!topLanguage) {
+  if(!topLanguage || topLanguage == "NO_REPOS" || topLanguage == "NOT_FOUND") {
     topLanguageElement = text("p", "Hittade inte mest använda språket")
   }else{
     topLanguageElement = text("p", `${topLanguage} använde du mest!`);
