@@ -1,42 +1,45 @@
-export function assert(target: unknown, variable: unknown, operation: "==" | ">" | "<" | "!=" | ">=" | "<=", condition: unknown): void {
+export type ComparisonOperator = "==" | ">" | "<" | "!=" | ">=" | "<="
+
+export function assert(target: unknown, output: unknown, operation: ComparisonOperator, value: unknown): void {
     let is_true: boolean = false;
+    log_message("debug", `ASSERT: ${target} ${output} ${operation} ${value}`)
     switch(operation) {
         case "==":
-            is_true = variable == condition
+            is_true = output == value
             break
         case ">":
-            if(variable !instanceof Number && variable) {
-                throw Error(`${variable} is not a Number`)
+            if(output !instanceof Number && output) {
+                throw Error(`${output} is not a Number`)
             }
-            is_true = variable > condition
+            is_true = output > value
             break
         case ">=":
-            if(variable !instanceof Number && variable) {
-                throw Error(`${variable} is not a Number`)
+            if(output !instanceof Number && output) {
+                throw Error(`${output} is not a Number`)
             }
-            is_true = variable >= condition
+            is_true = output >= value
             break
         case "<":
-            if(variable !instanceof Number && variable) {
-                throw Error(`${variable} is not a Number`)
+            if(output !instanceof Number && output) {
+                throw Error(`${output} is not a Number`)
             }
-            is_true = variable < condition
+            is_true = output < value
             break
         case "<=":
-            if(variable !instanceof Number && variable) {
-                throw Error(`${variable} is not a Number`)
+            if(output !instanceof Number && output) {
+                throw Error(`${output} is not a Number`)
             }
-            is_true = variable <= condition
+            is_true = output <= value
             break
         case "!=":
-            is_true = variable != condition
+            is_true = output != value
             break
         default:
             throw Error("No valid operation")
     }    
 
     if(!is_true) {
-        throw Error(`ASSERT: ${target} NOT ${variable} ${operation} ${condition}`)
+        throw Error(`ASSERT: ${target}[out: ${output}] IS NOT ${operation} ${value}`)
     }
 }
 
@@ -57,7 +60,7 @@ export function log_message(type: string, message: string) {
             console.log(_message)
             break
         case "debug":
-            console.debug(_message)
+            //console.debug(_message)
             break
         default:
             // Assume log
