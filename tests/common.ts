@@ -1,5 +1,8 @@
 export type ComparisonOperator = "==" | ">" | "<" | "!=" | ">=" | "<="
 
+// Funktion som tar alla värden
+export type AnyFn = (...args: never[]) => unknown
+
 export function assert(target: unknown, output: unknown, operation: ComparisonOperator, value: unknown): void {
     let is_true: boolean = false;
     log_message("debug", `ASSERT: ${target} ${output} ${operation} ${value}`)
