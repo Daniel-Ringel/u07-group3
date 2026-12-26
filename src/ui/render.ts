@@ -34,11 +34,39 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number): void {
-  const number = text("p", `${total} bidrag`);
+export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number): void {
+  // Visa alltid bidrag, även när noll
+  const number = text("p", `${total} bidrag!`);
   number.className = "number";
-
-  root.replaceChildren(text("h1", `${login}, året i kod`), number, link("Ett år till", "#/"));
+  
+  let bestDayElement: HTMLElement;
+  let topLanguageElement: HTMLElement;
+  let longestRunElement: HTMLElement;
+  
+  if(!bestDay || bestDay == "NO_COMMITS" || bestDay == "NO_DAYS") {
+    bestDayElement = text("p", "Hittade inte bästa dag")
+  }else{
+    bestDayElement = text("p", `${bestDay} var din bästa dag!`);
+  }
+  if(!topLanguage || topLanguage == "NO_REPOS" || topLanguage == "NOT_FOUND") {
+    topLanguageElement = text("p", "Hittade inte mest använda språket")
+  }else{
+    topLanguageElement = text("p", `${topLanguage} använde du mest!`);
+  }
+  if(!longestRun) {
+    longestRunElement = text("p", "Hittade inte längsta sviten")
+  }else{
+    longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`)
+  }
+  
+  root.replaceChildren(
+    text("h1", `${login}, året i kod`), 
+    number, 
+    link("Ett år till", "#/"),
+    bestDayElement,
+    topLanguageElement,
+    longestRunElement
+  );
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {
