@@ -35,18 +35,30 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
 }
 
 export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number): void {
-  if(!total || !bestDay || !topLanguage || !longestRun) {
-    renderError(root, `Hittade inte data:n för ${login}`)
-    return
-  }
-  
+  // Visa alltid bidrag, även när noll
   const number = text("p", `${total} bidrag!`);
   number.className = "number";
   
-  const bestDayElement = text("p", `${bestDay} var din bästa dag!`);
-  const topLanguageElement = text("p", `${topLanguage} använde du mest!`);
-  const longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`)
-
+  let bestDayElement: HTMLElement;
+  let topLanguageElement: HTMLElement;
+  let longestRunElement: HTMLElement;
+  
+  if(!bestDay) {
+    bestDayElement = text("p", "Hittade inte bästa dag")
+  }else{
+    bestDayElement = text("p", `${bestDay} var din bästa dag!`);
+  }
+  if(!topLanguage) {
+    topLanguageElement = text("p", "Hittade inte mest använda språket")
+  }else{
+    topLanguageElement = text("p", `${topLanguage} använde du mest!`);
+  }
+  if(!longestRun) {
+    longestRunElement = text("p", "Hittade inte längsta sviten")
+  }else{
+    longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`)
+  }
+  
   root.replaceChildren(
     text("h1", `${login}, året i kod`), 
     number, 
