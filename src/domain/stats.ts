@@ -19,6 +19,9 @@ export function bestDay(days: Day[]): string {
   if(days.length == 0) {
     return "NO_DAYS"
   }
+  if(total(days) == 0) {
+    return "NO_COMMITS"
+  }
   let foundBestDay: Day = days[0];
   days.forEach((day) => {
     // Om day.count är högre eller lika med foundBestDay.count tar den över
