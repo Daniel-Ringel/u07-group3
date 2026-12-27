@@ -1,0 +1,42 @@
+name: Kvalitetskontroll
+run-name: Kör kvalitetskontroller på ${{ github.repository }}
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+# Avbryt föregående kvalitetskontrollerar med samma ref
+concurrency:
+  group: kvalitetskontroll-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kvalitetskontroll:
+    name: Typecheck, lint, tester och build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Förbereder Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Installerar dependencies
+        run: npm ci
+
+      - name: Typecheck och lint
+        run: npm run check
+
+      - name: Kör unit tester
+        run: node ./tests/test_all.ts
+
+      - name: Bygger applikationen
+        run: npx vite build
