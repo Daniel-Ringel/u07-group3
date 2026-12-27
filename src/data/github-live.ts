@@ -1,6 +1,7 @@
 import type { GitHubSource } from "../domain/ports";
 import { isRecord, parseYear } from "./parse-github";
 
+// Ger serverns egen feltext om den finns, annars statuskoden.
 export const errorMessage = (status: number, body: unknown): string => {
     if (isRecord(body) && typeof body.error === "string") {
         return body.error;
@@ -8,6 +9,7 @@ export const errorMessage = (status: number, body: unknown): string => {
     return `GitHub svarade ${status}`;
 };
 
+// Försöker läsa serverns JSON och skickar den till errorMessage. 
 export const readError = async (response: Response): Promise<string> => {
   let body: unknown = null;
   try {
@@ -18,6 +20,7 @@ export const readError = async (response: Response): Promise<string> => {
   return errorMessage(response.status, body);
 };
 
+// Hämtar ett år från GitHub via servern och kollar det med parseYear.
 export const githubLive: GitHubSource = {
     async getYear(login) {
         const response = await fetch(`/api/github?login=${encodeURIComponent(login)}`);
