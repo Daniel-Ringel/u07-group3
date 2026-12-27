@@ -1,28 +1,58 @@
-import type { Year, Day } from "../domain/year";
+import type { Year, Day, Repo } from "../domain/year";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === "object" && value !== null && !Array.isArray(value);
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const parseYear = (data: unknown): Year => {
-    if (!isRecord(data)) throw new Error("Svaret från GitHub är inte ett objekt.");
-    if (typeof data.login !== "string") throw new Error("Svaret saknar login.");
-    if (!Array.isArray(data.contributionDays)) throw new Error("Dagarna är inte en lista");
+  if (!isRecord(data))
+    throw new Error("Svaret från GitHub är inte ett objekt.");
+  if (typeof data.login !== "string") throw new Error("Svaret saknar login.");
+  if (!Array.isArray(data.contributionDays))
+    throw new Error("Dagarna är inte en lista");
+  if (!Array.isArray(data.repositories))
+    throw new Error("Repos är inte en lista");
 
-    const rawDays: unknown[] = data.contributionDays;
-    const days: Day[] = [];
+  const rawDays: unknown[] = data.contributionDays;
+  const days: Day[] = [];
 
-    for (const raw of rawDays) {
-        const day = parseDay(raw);
-        days.push(day);
-    }
+  for (const raw of rawDays) {
+    const day = parseDay(raw);
+    days.push(day);
+  }
 
-    return { login: data.login, days: days, repos: [] };
+  const rawRepos: unknown[] = data.repositories;
+  const repos: Repo[] = [];
+
+  for (const raw of rawRepos) {
+    const repo = parseRepo(raw);
+    repos.push(repo);
+  }
+
+  return { login: data.login, days: days, repos: repos };
 };
 
 export const parseDay = (data: unknown): Day => {
-    if (!isRecord(data)) throw new Error("En dag är inte ett objekt.")
-    if (typeof data.date !== "string") throw new Error("Datum är inte ett string.")
-    if (typeof data.contributionCount !== "number") throw new Error("Antal bidrag den dagen är inte ett number")
+  if (!isRecord(data)) throw new Error("En dag är inte ett objekt.");
+  if (typeof data.date !== "string")
+    throw new Error("Datum är inte ett string.");
+  if (typeof data.contributionCount !== "number")
+    throw new Error("Antal bidrag den dagen är inte ett number");
 
-    return { date: data.date, count: data.contributionCount };
+  return { date: data.date, count: data.contributionCount };
+};
+
+export const parseRepo = (data: unknown): Repo => {
+  if (!isRecord(data)) throw new Error("Ett repo är inte ett objekt.");
+  if (typeof data.name !== "string")
+    throw new Error("Repots namn är inte en string");
+  if (typeof data.primaryLanguage !== "string" && data.primaryLanguage !== null)
+    throw new Error("Repots huvudspråk är inte en string");
+  if (typeof data.totalCount !== "number")
+    throw new Error("Repots antal commits är inte en number");
+
+  return {
+    name: data.name,
+    language: data.primaryLanguage,
+    commits: data.totalCount,
+  };
 };
