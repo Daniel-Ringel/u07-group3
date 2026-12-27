@@ -16,6 +16,8 @@ import { navigate, startRouter, type Params } from "./ui/router";
 //   const github: GitHubSource = live ? githubLive : githubFake;
 //
 // Samma sak gäller skribenten och de sparade åren.
+
+// Med ?live i adressen används den riktiga GitHub-adaptern, annars den falska.
 const live = new URLSearchParams(location.search).has("live");
 const github: GitHubSource = live ? githubLive : githubFake;
 
