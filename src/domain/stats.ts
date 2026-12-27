@@ -28,7 +28,6 @@ export function bestDay(days: Day[]): string {
     // Den sista med lika eller högre tar över sist.
     if(day.count >= foundBestDay.count) {
       foundBestDay = day
-      return
     }
   })
   return foundBestDay.date
@@ -38,17 +37,19 @@ export function longestRun(days: Day[]): number {
   let currentRun: number = 0;
   let longestRun: number = 0;
   days.forEach((day) => {
+    // Kontrollera om en commit gjordes
     if(day.count > 0) {
-      // Om en commit gjordes, förläng sviten
+      // Förläng svit
       currentRun++
-    }else{
-      // Kontrollera om högre än nuvarande highestRun
-      if(currentRun > longestRun) {
-        // Om så, ersätt
-        longestRun = currentRun
-        return
-      }
-      // Återställ
+    }
+    
+    // Om nuvarande svit längre än längsta svit, ersätt
+    if(currentRun > longestRun) {
+      longestRun = currentRun
+    }
+    
+    // Återställ om slut på svit (ingen commit gjordes)
+    if(day.count <= 0) {
       currentRun = 0
     }
   })
