@@ -1,39 +1,41 @@
 /**
- * @fileoverview Github Statistik
+ * @fileoverview Beräknar årsstatistik från github-data
  * @module src/domain/stats
  * @requires 
- * @see {@link doc/stats}
- * @author @lumiwyou
+ * @see {@link docs/module/stats}
+ * @author Lumi Hyväri <lumi.hyvari@gmail.com>
  */
 
 import type { Day, Repo } from "./year";
 import type { Dictionary } from "./types";
 
-// Statistiken räknas fram här, med rena funktioner:
-// samma data in ger alltid samma svar ut.
-//
-// Startrepot räknar fram en enda sak: antalet bidrag. Resten skriver ni,
-// till exempel den bästa dagen, den längsta sviten och det mest använda språket.
-
-export function bestDay(days: Day[]): string {
-  if(days.length == 0) {
-    return "NO_DAYS"
+/**
+ * Hittar den bästa dagen genom linjär sökning efter maxvärde (max-commits)
+ *
+ * @param days En array av dagar (indata)
+ * @returns Den bästa dagen
+ */
+export function findBestDay(days: Day[]): Day {
+  // Validera input
+  if(!days || total(days) == 0) {
+    throw new Error("Inga dagar passerades till findBestDay")
   }
-  if(total(days) == 0) {
-    return "NO_COMMITS"
-  }
-  let foundBestDay: Day = days[0];
-  days.forEach((day) => {
-    // Om day.count är högre eller lika med foundBestDay.count tar den över
-    // Den sista med lika eller högre tar över sist.
-    if(day.count >= foundBestDay.count) {
-      foundBestDay = day
-    }
+  
+  // Linjär sökning efter maxvärde med .reduce()
+  const foundBestDay: Day = days.reduce((currentBestDay, day) => {
+    // Använder ternary operators för att returnera den nuvarande bästa dagen till callback
+    return (currentBestDay && currentBestDay.count > day.count) ? currentBestDay : day
   })
-  return foundBestDay.date
+  
+  // Om ingen bästa dag hittades slängs ett felmeddelande
+  if(!foundBestDay) {
+    throw new Error("Ingen bästa dag hittades")
+  }
+  
+  return foundBestDay
 }
 
-export function longestRun(days: Day[]): number {
+export function findLongestRun(days: Day[]): number {
   let currentRun: number = 0;
   let longestRun: number = 0;
   days.forEach((day) => {
@@ -56,7 +58,7 @@ export function longestRun(days: Day[]): number {
   return longestRun
 }
 
-export function mostUsedLanguage(repos: Repo[]): string {
+export function findMostUsedLanguage(repos: Repo[]): string {
   if(repos.length == 0) {
     return "NO_REPOS"
   }
