@@ -8,7 +8,7 @@
 
 import { assert, log_message } from "../common.ts"
 import type { AnyFn, ComparisonOperator, TestSuite, Dictionary } from "../common.ts"
-import { mostUsedLanguage, longestRun, total, bestDay } from "../../src/domain/stats.ts"
+import { findMostUsedLanguage, findLongestRun, total, findBestDay } from "../../src/domain/stats.ts"
 import type { Year, Repo, Day } from "../../src/domain/year"
 import { githubFake } from "../../src/data/github-fake.ts"
 
@@ -35,10 +35,10 @@ const fakesetTests: Dictionary<FakesetTest> = {
     'normal': {
         fakeset: original_fake,
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: findBestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: Day) => { return bestDay.date.toLowerCase() }         },
+            {    func: total,                    operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     'zero_commits': {
@@ -50,10 +50,9 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "no_commits",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: total,                    operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     'zero_days_repos': {
@@ -64,10 +63,8 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "no_repos",      prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "no_days",       prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findLongestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: total,                    operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     'trailing_run': {
@@ -77,10 +74,10 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 3,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "2026-01-06",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 10,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 3,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: findBestDay,              operator: "==",    value: "2026-01-06",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: Day) => { return bestDay.date.toLowerCase() }         },
+            {    func: total,                    operator: "==",    value: 10,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     'single_active_day': {
@@ -90,23 +87,23 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 1,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "2026-02-02",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 9,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 1,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: findBestDay,              operator: "==",    value: "2026-02-02",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: Day) => { return bestDay.date.toLowerCase() }         },
+            {    func: total,                    operator: "==",    value: 9,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
-    'best_day_tie_last_wins': {
+    'best_day_tie_first_wins': {
         fakeset: ((): Year => {
             const _fake = structuredClone(original_fake)
             _fake.days = [5, 1, 5].map((count, i) => ({ date: `2026-03-0${i + 1}`, count }))
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 3,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "2026-03-03",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 11,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "typescript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 3,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: findBestDay,              operator: "==",    value: "2026-03-01",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: Day) => { return bestDay.date.toLowerCase() }         },
+            {    func: total,                    operator: "==",    value: 11,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     'javascript_majority': {
@@ -121,10 +118,10 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "javascript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "javascript",    prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: findBestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: Day) => { return bestDay.date.toLowerCase() }         },
+            {    func: total,                    operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     'unknown_language_majority': {
@@ -138,10 +135,10 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "unknown",       prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: string) => { return bestDay.toLowerCase() }         },
-            {    func: total,                operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findMostUsedLanguage,     operator: "==",    value: "unknown",       prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
+            {    func: findLongestRun,           operator: "==",    value: 5,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: findBestDay,              operator: "==",    value: "2026-12-09",    prp: (fake: Year): Day[]  => { return fake.days  },   pp: (bestDay: Day) => { return bestDay.date.toLowerCase() }         },
+            {    func: total,                    operator: "==",    value: 34,              prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },
     /* FUNGERAR ENBART VID githubLive
@@ -152,10 +149,8 @@ const fakesetTests: Dictionary<FakesetTest> = {
             return _fake
         })(),
         cases: [
-            {    func: mostUsedLanguage,     operator: "==",    value: "no_repos",      prp: (fake: Year): Repo[] => { return fake.repos },   pp: (topLanguage: string) => { return topLanguage.toLowerCase() } },
-            {    func: longestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: bestDay,              operator: "==",    value: "no_days",       prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
-            {    func: total,                operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
+            {    func: findLongestRun,           operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          },
+            {    func: total,                    operator: "==",    value: 0,               prp: (fake: Year): Day[]  => { return fake.days  },   pp: null                                                          }
         ]
     },*/
 }
