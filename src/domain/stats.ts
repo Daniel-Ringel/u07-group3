@@ -29,11 +29,6 @@ export function findBestDay(days: Day[]): Day {
     return (currentBestDay && currentBestDay.count >= currentDay.count) ? currentBestDay : currentDay
   }, days[0])
   
-  // Om ingen bästa dag hittades slängs ett felmeddelande
-  if(!foundBestDay) {
-    throw new Error("Ingen bästa dag hittades")
-  }
-  
   return foundBestDay
 }
 
