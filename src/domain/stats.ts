@@ -17,7 +17,7 @@ import type { Dictionary } from "./types";
  */
 export function findBestDay(days: Day[]): Day {
   // Validera input
-  if(!days || days.length == 0 || total(days) == 0) {
+  if(!days || days.length == 0) {
     throw new Error("Inga dagar passerades till findBestDay")
   }
   
