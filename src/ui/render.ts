@@ -34,7 +34,7 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number): void {
+export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string | null, topLanguage: string | null, longestRun: number): void {
   // Visa alltid bidrag, även när noll
   const number = text("p", `${total} bidrag!`);
   number.className = "number";
@@ -43,18 +43,23 @@ export function renderYear(root: HTMLElement, login: string, total: number, best
   let topLanguageElement: HTMLElement;
   let longestRunElement: HTMLElement;
   
-  if(!bestDay || bestDay == "NO_COMMITS" || bestDay == "NO_DAYS") {
-    bestDayElement = text("p", "Hittade inte bästa dag")
+  // Rendera bästa dagen
+  if(!bestDay) {
+    bestDayElement = text("p", "Hittade inte den bästa dagen")
   }else{
     bestDayElement = text("p", `${bestDay} var din bästa dag!`);
   }
-  if(!topLanguage || topLanguage == "NO_REPOS" || topLanguage == "NOT_FOUND") {
-    topLanguageElement = text("p", "Hittade inte mest använda språket")
+  
+  // Rendera mest frekventa språket
+  if(!topLanguage) {
+    topLanguageElement = text("p", "Hittade inte det mest använda språket")
   }else{
     topLanguageElement = text("p", `${topLanguage} använde du mest!`);
   }
+  
+  // Rendera längsta sviten
   if(!longestRun) {
-    longestRunElement = text("p", "Hittade inte längsta sviten")
+    longestRunElement = text("p", "Hittade inte den längsta sviten")
   }else{
     longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`)
   }
