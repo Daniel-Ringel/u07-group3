@@ -47,22 +47,22 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year: Year = await github.getYear(login)    
-    let bestDay: string
-    let mostUsedLanguage: string
-    let longestRun: number
+    let bestDay: string | null
+    let mostUsedLanguage: string | null
+    let longestRun: number | null
     
     // Hitta bästa dagen och hantera fel
     try {
       bestDay = findBestDay(year.days).date
     } catch {
-      bestDay = "Ingen bästa dag hittades"
+      bestDay = null
     }
     
     // Hitta mest frekventa språket och hantera fel
     try {
       mostUsedLanguage = findMostUsedLanguage(year.repos)
     } catch {
-      mostUsedLanguage = "Det mest frekventa språket hittades inte"
+      mostUsedLanguage = null
     }
     
     // Hitta den längsta commit-streaken och hantera fel
