@@ -22,10 +22,11 @@ export function findBestDay(days: Day[]): Day {
   }
   
   // Linjär sökning efter maxvärde med .reduce()
-  const foundBestDay: Day = days.reduce((currentBestDay, day) => {
+  const foundBestDay: Day = days.reduce((currentBestDay, currentDay) => {
     // Använder ternary operators för att returnera den nuvarande bästa dagen till callback
-    // Om currentBestDay är högre än day returneras den till reduce callback och jämförelse med nästa element börjas.
-    return (currentBestDay && currentBestDay.count > day.count) ? currentBestDay : day
+    // Om currentBestDay är högre eller lika med currentDay returneras den, annars currentDay.
+    // Använder >= för att forcera kronologisk ordning där den första bästa dagen förblir den bästa dagen tills slut.
+    return (currentBestDay && currentBestDay.count >= currentDay.count) ? currentBestDay : currentDay
   }, days[0])
   
   // Om ingen bästa dag hittades slängs ett felmeddelande
