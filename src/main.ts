@@ -1,9 +1,10 @@
 import { githubFake } from "./data/github-fake";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource } from "./domain/ports";
-import { total, bestDay, longestRun, mostUsedLanguage } from "./domain/stats";
+import { total, findBestDay, findLongestRun, findMostUsedLanguage } from "./domain/stats";
 import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
+import type { Year } from "./domain/year"
 
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
@@ -45,8 +46,33 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året …");
   try {
-    const year = await github.getYear(login);
-    renderYear(app, year.login, total(year.days), bestDay(year.days), mostUsedLanguage(year.repos), longestRun(year.days));
+    const year: Year = await github.getYear(login)    
+    let bestDay: string
+    let mostUsedLanguage: string
+    let longestRun: number
+    
+    // Hitta bästa dagen och hantera fel
+    try {
+      bestDay = findBestDay(year.days).date
+    } catch {
+      bestDay = "Ingen bästa dag hittades"
+    }
+    
+    // Hitta mest frekventa språket och hantera fel
+    try {
+      mostUsedLanguage = findMostUsedLanguage(year.repos)
+    } catch {
+      mostUsedLanguage = "Det mest frekventa språket hittades inte"
+    }
+    
+    // Hitta den längsta commit-streaken och hantera fel
+    try {
+      longestRun = findLongestRun(year.days)
+    } catch {
+      longestRun = 0
+    }
+    
+    renderYear(app, year.login, total(year.days), bestDay, mostUsedLanguage, longestRun);
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");
   }
