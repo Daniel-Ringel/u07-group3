@@ -17,15 +17,16 @@ import type { Dictionary } from "./types";
  */
 export function findBestDay(days: Day[]): Day {
   // Validera input
-  if(!days || total(days) == 0) {
+  if(!days || days.length == 0 || total(days) == 0) {
     throw new Error("Inga dagar passerades till findBestDay")
   }
   
   // Linjär sökning efter maxvärde med .reduce()
   const foundBestDay: Day = days.reduce((currentBestDay, day) => {
     // Använder ternary operators för att returnera den nuvarande bästa dagen till callback
+    // Om currentBestDay är högre än day returneras den till reduce callback och jämförelse med nästa element börjas.
     return (currentBestDay && currentBestDay.count > day.count) ? currentBestDay : day
-  })
+  }, days[0])
   
   // Om ingen bästa dag hittades slängs ett felmeddelande
   if(!foundBestDay) {
