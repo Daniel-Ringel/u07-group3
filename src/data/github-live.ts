@@ -23,6 +23,7 @@ export const readError = async (response: Response): Promise<string> => {
 // Hämtar ett år från GitHub via servern och kollar det med parseYear.
 export const githubLive: GitHubSource = {
     async getYear(login) {
+        if (login === "") throw new Error("Login saknas.");
         const response = await fetch(`/api/github?login=${encodeURIComponent(login)}`);
         if (!response.ok) throw new Error(await readError(response));
 
