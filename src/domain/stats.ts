@@ -7,7 +7,6 @@
  */
 
 import type { Day, Repo } from "./year";
-import type { Dictionary } from "./types";
 
 /**
  * Hittar den bästa dagen genom linjär sökning efter maxvärde (max-commits)
@@ -63,7 +62,7 @@ export function findMostUsedLanguage(repos: Repo[]): string {
   if(repos.length == 0) {
     return "NO_REPOS"
   }
-  const foundLanguages: Dictionary<number> = {};
+  const foundLanguages: Record<string,number> = {};
   repos.forEach((repo) => {
     if(!repo.language) {
       repo.language = "unknown"

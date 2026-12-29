@@ -3,11 +3,11 @@
  * @module tests/test_stats
  * @requires 
  * @see {@link doc/tests}
- * @author @lumiwyou
+ * @author Lumi Hyväri <lumi.hyvari@gmail.com>
  */
 
 import { assert, log_message } from "../common.ts"
-import type { AnyFn, ComparisonOperator, TestSuite, Dictionary } from "../common.ts"
+import type { AnyFn, ComparisonOperator, TestSuite } from "../common.ts"
 import { findMostUsedLanguage, findLongestRun, total, findBestDay } from "../../src/domain/stats.ts"
 import type { Year, Repo, Day } from "../../src/domain/year"
 import { githubFake } from "../../src/data/github-fake.ts"
@@ -31,7 +31,7 @@ interface FakesetTest {
 }
 
 // Flera fakeset tester
-const fakesetTests: Dictionary<FakesetTest> = {
+const fakesetTests: Record<string, FakesetTest> = {
     'normal': {
         fakeset: original_fake,
         cases: [
