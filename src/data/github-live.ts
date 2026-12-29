@@ -11,6 +11,10 @@ export const errorMessage = (status: number, body: unknown): string => {
 
 // Försöker läsa serverns JSON och skickar den till errorMessage. 
 export const readError = async (response: Response): Promise<string> => {
+  // Om svaret redan är läst går det inte att läsa igen.
+  if (response.bodyUsed) {
+    return errorMessage(response.status, null);
+  }
   let body: unknown = null;
   try {
     body = await response.json();
