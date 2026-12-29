@@ -71,10 +71,6 @@ export function log_message(type: string, message: string) {
     }
 }
 
-export interface Dictionary<T> {
-    [key: string]: T;
-}
-
 export type TestFn = () => void;
 
 export interface TestSuite {
