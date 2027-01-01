@@ -2,8 +2,9 @@ import { githubFake } from "./data/github-fake";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource } from "./domain/ports";
 import { total, bestDay, longestRun, mostUsedLanguage } from "./domain/stats";
-import { renderError, renderForm, renderLoading, renderNotFound, renderYear } from "./ui/render";
+import { renderError, renderForm, renderLoading, renderNotFound, renderYear, renderSaved} from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
+import  { savedLocal } from "./data/saved-local";
 
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
@@ -64,6 +65,11 @@ startRouter(
   [
     { path: "/", view: showForm },
     { path: "/u/:login", view: showYear },
+    { path: "/sparade", view: showSaved },
   ],
   showNotFound,
 );
+
+function showSaved(): void {
+  renderSaved(app, savedLocal.list());
+}
