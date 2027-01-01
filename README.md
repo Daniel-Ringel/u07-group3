@@ -34,11 +34,11 @@ Vill du se riktig data, kopiera `.env.example` till `.env` och lägg in din egen
 
 ### Daniel
 
-Vad vi valde:
+Vad vi valde: parse-github.ts kollar och gör om svaret från GitHub innan appen använder det.
 
-Alternativet:
+Alternativet: Att använda svaret direkt i github-live.ts, utan att kolla det.
 
-Varför:
+Varför: Svaret kommer utifrån och kan sakna fält, till exempel login. Då får man ett tydligt fel i stället för att sidan går sönder. Resten av appen ser bara appens egna namn, som days och repos, inte GitHubs.
 
 ### Bryan
 
