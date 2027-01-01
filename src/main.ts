@@ -51,7 +51,7 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
-    renderYear(app, year.login, total(year.days), bestDay(year.days), mostUsedLanguage(year.repos), longestRun(year.days));
+    renderYear(app, year.login, total(year.days), bestDay(year.days), mostUsedLanguage(year.repos), longestRun(year.days), () => savedLocal.save(year));
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");
   }

@@ -37,7 +37,7 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number): void {
+export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number, onSave: () => void): void {
   // Visa alltid bidrag, även när noll
   const number = text("p", `${total} bidrag!`);
   number.className = "number";
@@ -68,7 +68,8 @@ export function renderYear(root: HTMLElement, login: string, total: number, best
     link("Ett år till", "#/"),
     bestDayElement,
     topLanguageElement,
-    longestRunElement
+    longestRunElement,
+    saveButton(onSave)
   );
 }
 
@@ -100,4 +101,15 @@ export function renderSaved(root: HTMLElement, years: Year[]): void {
     years.length === 0 ? text("p", "inget sparat än.") : list,
     link("Tillbaka", "#/")
   );
+}
+
+function saveButton(onSave: () => void): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Spara året";
+  button.addEventListener("click", () => {
+    onSave();
+    button.textContent = "Sparat";
+  });
+  return button;
 }
