@@ -1,5 +1,8 @@
 // Det som syns på sidan. UI:t vet inte varifrån datan kommer.
 // Text utifrån sätts med textContent, aldrig med innerHTML.
+import { total } from "../domain/stats";
+import type { Year } from "../domain/year";
+
 
 function text(tag: string, content: string): HTMLElement {
   const element = document.createElement(tag);
@@ -34,7 +37,7 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number): void {
+export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number, onSave: () => void): void {
   // Visa alltid bidrag, även när noll
   const number = text("p", `${total} bidrag!`);
   number.className = "number";
@@ -65,7 +68,8 @@ export function renderYear(root: HTMLElement, login: string, total: number, best
     link("Ett år till", "#/"),
     bestDayElement,
     topLanguageElement,
-    longestRunElement
+    longestRunElement,
+    saveButton(onSave)
   );
 }
 
@@ -81,4 +85,31 @@ export function renderError(root: HTMLElement, message: string): void {
 
 export function renderNotFound(root: HTMLElement): void {
   root.replaceChildren(text("h1", "Sidan finns inte"), link("Till startsidan", "#/"));
+}
+
+export function renderSaved(root: HTMLElement, years: Year[]): void {
+  const list = document.createElement("ul");
+  for (const year of years) {
+    const item = document.createElement("li");
+    item.append(link(`${year.login}: ${total(year.days)}
+    bidrag`, `#/u/${encodeURIComponent(year.login)}`));
+    list.append(item);
+  }
+
+  root.replaceChildren(
+    text("h1", "Sparade år"),
+    years.length === 0 ? text("p", "inget sparat än.") : list,
+    link("Tillbaka", "#/")
+  );
+}
+
+function saveButton(onSave: () => void): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Spara året";
+  button.addEventListener("click", () => {
+    onSave();
+    button.textContent = "Sparat";
+  });
+  return button;
 }
