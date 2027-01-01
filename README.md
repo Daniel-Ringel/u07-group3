@@ -66,4 +66,5 @@ Varför:
 
 ## Buggen vi hittade
 
-(fyll i)
+- [Sidan visade ingen data när alla dagar hade 0 bidrag](https://github.com/Daniel-Ringel/u07-group3/issues/9)
+- [longestRun räknade fel längsta svit](https://github.com/Daniel-Ringel/u07-group3/issues/10)
