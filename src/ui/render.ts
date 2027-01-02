@@ -3,7 +3,6 @@
 import { total } from "../domain/stats";
 import type { Year } from "../domain/year";
 
-
 function text(tag: string, content: string): HTMLElement {
   const element = document.createElement(tag);
   element.textContent = content;
@@ -17,7 +16,10 @@ function link(content: string, href: string): HTMLAnchorElement {
   return element;
 }
 
-export function renderForm(root: HTMLElement, onSubmit: (login: string) => void): void {
+export function renderForm(
+  root: HTMLElement,
+  onSubmit: (login: string) => void,
+): void {
   const input = document.createElement("input");
   input.name = "login";
   input.required = true;
@@ -37,40 +39,55 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number, bestDay: string, topLanguage: string, longestRun: number, onSave: () => void): void {
+export function renderYear(
+  root: HTMLElement,
+  login: string,
+  total: number,
+  bestDay: string,
+  topLanguage: string,
+  longestRun: number,
+  onSave: () => void,
+): (summary: string) => void {
   // Visa alltid bidrag, även när noll
   const number = text("p", `${total} bidrag!`);
   number.className = "number";
-  
+
   let bestDayElement: HTMLElement;
   let topLanguageElement: HTMLElement;
   let longestRunElement: HTMLElement;
-  
-  if(!bestDay || bestDay == "NO_COMMITS" || bestDay == "NO_DAYS") {
-    bestDayElement = text("p", "Hittade inte bästa dag")
-  }else{
+
+  if (!bestDay || bestDay == "NO_COMMITS" || bestDay == "NO_DAYS") {
+    bestDayElement = text("p", "Hittade inte bästa dag");
+  } else {
     bestDayElement = text("p", `${bestDay} var din bästa dag!`);
   }
-  if(!topLanguage || topLanguage == "NO_REPOS" || topLanguage == "NOT_FOUND") {
-    topLanguageElement = text("p", "Hittade inte mest använda språket")
-  }else{
+  if (!topLanguage || topLanguage == "NO_REPOS" || topLanguage == "NOT_FOUND") {
+    topLanguageElement = text("p", "Hittade inte mest använda språket");
+  } else {
     topLanguageElement = text("p", `${topLanguage} använde du mest!`);
   }
-  if(!longestRun) {
-    longestRunElement = text("p", "Hittade inte längsta sviten")
-  }else{
-    longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`)
+  if (!longestRun) {
+    longestRunElement = text("p", "Hittade inte längsta sviten");
+  } else {
+    longestRunElement = text("p", `Du skrev i längst ${longestRun} dagar!`);
   }
-  
+
+  const summaryElement = text("p", "Skriver sammanfattning …");
+
   root.replaceChildren(
-    text("h1", `${login}, året i kod`), 
-    number, 
+    text("h1", `${login}, året i kod`),
+    number,
     link("Ett år till", "#/"),
     bestDayElement,
     topLanguageElement,
     longestRunElement,
-    saveButton(onSave)
+    summaryElement,
+    saveButton(onSave),
   );
+
+  return (summary: string): void => {
+    summaryElement.textContent = summary;
+  };
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {
@@ -80,26 +97,38 @@ export function renderLoading(root: HTMLElement, message: string): void {
 export function renderError(root: HTMLElement, message: string): void {
   const error = text("p", message);
   error.className = "error";
-  root.replaceChildren(text("h1", "Något gick snett"), error, link("Tillbaka", "#/"));
+  root.replaceChildren(
+    text("h1", "Något gick snett"),
+    error,
+    link("Tillbaka", "#/"),
+  );
 }
 
 export function renderNotFound(root: HTMLElement): void {
-  root.replaceChildren(text("h1", "Sidan finns inte"), link("Till startsidan", "#/"));
+  root.replaceChildren(
+    text("h1", "Sidan finns inte"),
+    link("Till startsidan", "#/"),
+  );
 }
 
 export function renderSaved(root: HTMLElement, years: Year[]): void {
   const list = document.createElement("ul");
   for (const year of years) {
     const item = document.createElement("li");
-    item.append(link(`${year.login}: ${total(year.days)}
-    bidrag`, `#/u/${encodeURIComponent(year.login)}`));
+    item.append(
+      link(
+        `${year.login}: ${total(year.days)}
+    bidrag`,
+        `#/u/${encodeURIComponent(year.login)}`,
+      ),
+    );
     list.append(item);
   }
 
   root.replaceChildren(
     text("h1", "Sparade år"),
     years.length === 0 ? text("p", "inget sparat än.") : list,
-    link("Tillbaka", "#/")
+    link("Tillbaka", "#/"),
   );
 }
 

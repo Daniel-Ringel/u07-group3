@@ -1,11 +1,19 @@
 import { githubFake } from "./data/github-fake";
 import { githubLive } from "./data/github-live";
+import { writerFake } from "./data/writer-fake";
 import { isValidLogin } from "./domain/login";
-import type { GitHubSource } from "./domain/ports";
+import type { GitHubSource, Writer } from "./domain/ports";
 import { total, bestDay, longestRun, mostUsedLanguage } from "./domain/stats";
-import { renderError, renderForm, renderLoading, renderNotFound, renderYear, renderSaved} from "./ui/render";
+import {
+  renderError,
+  renderForm,
+  renderLoading,
+  renderNotFound,
+  renderYear,
+  renderSaved,
+} from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
-import  { savedLocal } from "./data/saved-local";
+import { savedLocal } from "./data/saved-local";
 
 // main.ts är den enda filen som känner till alla delar.
 // Här väljs adaptrarna, och här kopplas vägarna till vyerna.
@@ -21,6 +29,7 @@ import  { savedLocal } from "./data/saved-local";
 // Med ?live i adressen används den riktiga GitHub-adaptern, annars den falska.
 const live = new URLSearchParams(location.search).has("live");
 const github: GitHubSource = live ? githubLive : githubFake;
+const writer: Writer = writerFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -51,9 +60,27 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
-    renderYear(app, year.login, total(year.days), bestDay(year.days), mostUsedLanguage(year.repos), longestRun(year.days), () => savedLocal.save(year));
+    const showSummary = renderYear(
+      app,
+      year.login,
+      total(year.days),
+      bestDay(year.days),
+      mostUsedLanguage(year.repos),
+      longestRun(year.days),
+      () => savedLocal.save(year),
+    );
+
+    try {
+      const summary = await writer.write([]);
+      showSummary(summary);
+    } catch {
+      showSummary("Sammanfattningen kunde inte hämtas.");
+    }
   } catch (error) {
-    renderError(app, error instanceof Error ? error.message : "Något gick fel.");
+    renderError(
+      app,
+      error instanceof Error ? error.message : "Något gick fel.",
+    );
   }
 }
 
