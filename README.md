@@ -4,7 +4,7 @@ Grupp 3: Daniel, Bryan, Lumi och Raul.
 
 Appen visar hur någons år på GitHub har sett ut.
 
-Länk: (Publicerad länk här)
+Länk: https://u07-group3.netlify.app/?live
 
 ## Vem gjorde vad
 
