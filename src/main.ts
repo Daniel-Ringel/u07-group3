@@ -108,7 +108,6 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året …");
   try {
-    renderYear(app, year.login, contributions, best, language, streak);
     const year: Year = await github.getYear(login)
     const yearStats: YearStats = await processYear(year)
     const contributions = yearStats.totalCommits
