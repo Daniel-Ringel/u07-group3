@@ -87,8 +87,12 @@ async function showYear(params: Params): Promise<void> {
 
       const summary = await writer.write(facts);
       showSummary(summary);
-    } catch {
-      showSummary("Sammanfattningen kunde inte hämtas.");
+    } catch (error) {
+      showSummary(
+        error instanceof Error
+          ? error.message
+          : "Sammanfattningen kunde inte hämtas.",
+      );
     }
   } catch (error) {
     renderError(
