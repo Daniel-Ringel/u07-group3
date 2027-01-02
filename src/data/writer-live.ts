@@ -1,5 +1,26 @@
 import type { Writer } from "../domain/ports";
 
+// Läser serverns feltext om den finns, annars statuskoden.
+async function readError(response: Response): Promise<string> {
+  try {
+    const data: unknown = await response.json();
+
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "error" in data &&
+      typeof data.error === "string" &&
+      data.error.trim() !== ""
+    ) {
+      return data.error;
+    }
+  } catch {
+    // Svaret är inte giltig JSON.
+  }
+
+  return `Skribenten svarade ${response.status}.`;
+}
+
 export const writerLive: Writer = {
   async write(facts: string[]): Promise<string> {
     const response = await fetch("/api/summary", {
@@ -10,18 +31,20 @@ export const writerLive: Writer = {
       body: JSON.stringify({ facts }),
     });
 
-    const data: unknown = await response.json();
+    if (!response.ok) {
+      throw new Error(await readError(response));
+    }
 
-    if (typeof data !== "object" || data === null) {
+    let data: unknown;
+
+    try {
+      data = await response.json();
+    } catch {
       throw new Error("Ogiltigt svar från skribenten.");
     }
 
-    if (!response.ok) {
-      if ("error" in data && typeof data.error === "string") {
-        throw new Error(data.error);
-      }
-
-      throw new Error(`Skribenten svarade ${response.status}.`);
+    if (typeof data !== "object" || data === null) {
+      throw new Error("Ogiltigt svar från skribenten.");
     }
 
     if (
