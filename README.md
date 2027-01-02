@@ -50,11 +50,11 @@ Varför: Svaret kommer utifrån och kan sakna fält, till exempel login. Då få
 
 ### Bryan
 
-Vad vi valde:
+Vad vi valde: Att visa statistiken direkt och uppdatera sammanfattningen separat när skribenten svarar.
 
-Alternativet:
+Alternativet: Att vänta på både statistiken och sammanfattningen innan hela vyn visas.
 
-Varför:
+Varför: Användaren behöver inte vänta på AI:n för att se statistiken. Om skribenten inte svarar visas ett felmeddelande samtidigt som statistiken fortfarande är tillgänglig.
 
 ### Lumi
 
