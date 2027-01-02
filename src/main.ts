@@ -2,6 +2,7 @@ import { githubFake } from "./data/github-fake";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
 import { total, findBestDay, findLongestRun, findMostUsedLanguage } from "./domain/stats";
+import { buildFacts } from "./domain/facts";
 import {
   renderError,
   renderForm,
@@ -12,7 +13,6 @@ import {
 } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
 import type { Year } from "./domain/year"
-import { buildFacts } from "./domain/facts";
 import { savedLocal } from "./data/saved-local";
 
 // main.ts är den enda filen som känner till alla delar.
