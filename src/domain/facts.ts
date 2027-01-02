@@ -1,8 +1,8 @@
 export function buildFacts(
   login: string,
   contributions: number,
-  best: string,
-  language: string,
+  best: string | null,
+  language: string | null,
   streak: number
 ): string[] {
   const facts: string[] = [
@@ -10,15 +10,12 @@ export function buildFacts(
     `Den längsta sviten var ${streak} dagar.`,
   ];
 
-  if (best && best !== "NO_DAYS" && best !== "NO_COMMITS") {
+  if (!best) {
     facts.push(`Den bästa dagen var ${best}.`);
   }
 
   if (
-    language &&
-    language !== "NO_REPOS" &&
-    language !== "NOT_FOUND" &&
-    language !== "unknown"
+    language && language !== "unknown"
   ) {
     facts.push(
       `Det vanligaste huvudspråket bland de analyserade repona var ${language}.`
