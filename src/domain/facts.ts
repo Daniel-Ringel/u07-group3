@@ -10,7 +10,7 @@ export function buildFacts(
     `Den längsta sviten var ${streak} dagar.`,
   ];
 
-  if (!best) {
+  if (best) {
     facts.push(`Den bästa dagen var ${best}.`);
   }
 
