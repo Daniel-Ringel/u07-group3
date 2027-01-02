@@ -114,11 +114,11 @@ function assert(target: unknown, output: unknown, operation: ComparisonOperator,
 
 ### Raul
 
-Vad vi valde:
+Vad vi valde: Vi valde att spara året i localStorage i porten savedYears.
 
-Alternativet:
+Alternativet: Vi sparar bara användarnamnet och hämtar året när listan visas.
 
-Varför:
+Varför: Varför: För att listan då kan visa antalet bidrag direkt utan att göra nya anrop till GitHub. Det dåliga är att siffran inte uppdateras förrän man sparar året igen. Det som sparas i localStorage kontrolleras i saved-local.ts eftersom man kan ändra det i DevTools.
 
 ## Buggen vi hittade
 
