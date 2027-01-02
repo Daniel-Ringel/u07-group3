@@ -1,136 +1,126 @@
-# u07-starter – Året i kod
+# Året i kod
 
-Startpunkten för projektet u07.
+Grupp 3: Daniel, Bryan, Lumi och Raul.
 
-**Uppgiften står i [docs/uppgift.md](docs/uppgift.md). Läs den först. Börja sedan med [docs/kom-igang.md](docs/kom-igang.md), steg för steg.**
+Appen visar hur någons år på GitHub har sett ut.
 
-Startrepot är en skiva som går hela vägen, som den vi skrev tillsammans på onsdagens föreläsning: en typ och en ren funktion i domänen, en port, en falsk adapter, en vy och `main.ts` som kopplar ihop dem. Appen visar en enda siffra, antalet bidrag, från ett påhittat år.
+Länk: https://u07-group3.netlify.app/?live
 
-Resten skriver ni. Det mesta är adaptrar.
+## Vem gjorde vad
 
-## Kom igång
+| Namn | Del |
+|---|---|
+| Daniel | GitHub på riktigt |
+| Bryan | Skribenten |
+| Lumi | Statistiken |
+| Raul | Sparade år |
 
-Tryck på **Use this template** här på GitHub, så får gruppen en egen kopia. Klona den och kör:
+## Så kör du appen
 
 ```
 npm install
 npm run dev
 ```
 
-Öppna sidan och skriv ett namn. Appen använder falsk data och behöver inga nycklar.
+Utan nycklar körs appen med falsk data.
 
-`npm run check` kör TypeScript och ESLint. Kör det innan ni gör en pull request.
+Vill du se riktig data, kopiera `.env.example` till `.env` och lägg in din egen `GITHUB_TOKEN` och `OPENROUTER_API_KEY`. Starta om `npm run dev` och lägg till `?live` i adressen, till exempel `localhost:5173/?live#/u/ditt-github-namn`.
 
-## Dokumentationen
+## Arkitektur
 
-I `docs/` finns korta dokument, skrivna som riktig dokumentation. Slå upp i dem när ni behöver dem.
+Koden är uppdelad i tre mappar. `domain` har typerna, reglerna och portarna. Statistiken ligger i `domain/stats.ts`. Där räknas bästa dagen, längsta sviten och mest använda språket ut, bara från datan appen redan har, utan att hämta något. `data` har adaptrarna som hämtar eller sparar data, och `ui` visar sidan. `domain` importerar ingenting från `data` eller `ui`, och ESLint säger ifrån om någon försöker. Bara `main.ts` känner till alla delar och kopplar ihop dem.
 
-| Dokument | Handlar om |
-|---|---|
-| [uppgift.md](docs/uppgift.md) | Uppgiften, kraven och bedömningen |
-| [kom-igang.md](docs/kom-igang.md) | Första dagen, steg för steg |
-| [funktionerna.md](docs/funktionerna.md) | Hur ni anropar `/api/github` och `/api/summary`, vad de svarar och vilka fel som kan komma |
-| [routern.md](docs/routern.md) | Hur routern fungerar och hur ni lägger till en väg |
-| [vyer.md](docs/vyer.md) | Hur ni bygger vyer och komponenter utan ramverk |
+En port är en typ i `domain` som säger vad appen behöver, till exempel `GitHubSource`, `Writer` och `SavedYears`. En adapter i `data` uppfyller en port, till exempel `github-live.ts`, `writer-live.ts` och `saved-local.ts`. `saved-local.ts` sparar åren i `localStorage`, så de finns kvar när man laddar om sidan. GitHub har både en falsk och en riktig adapter, och med `?live` i adressen väljer `main.ts` den riktiga. Den falska gör att vi kan bygga och testa utan nycklar och nätverk.
 
-## Strukturen
+Skribenten följer samma mönster. `facts.ts` i `domain` gör statistiken till meningar, och `main.ts` väljer `writer-live.ts` eller `writer-fake.ts` med `?live`.
 
+Nycklarna ligger bara i `.env` och läses av funktionerna i `netlify/functions`, som körs på servern. Webbläsaren anropar bara våra egna adresser `/api/github` och `/api/summary`. Om nyckeln låg i webbläsaren skulle vem som helst kunna läsa den i DevTools.
+
+Projektet har inga paket som skickas till webbläsaren. Vi använder TypeScript för typerna, Vite för att köra och bygga appen, ESLint med typescript-eslint för att kolla koden och beroendereglerna, och @types/node för typerna i serverfunktionerna.
+
+## Beslut
+
+### Daniel
+
+Vad vi valde: parse-github.ts kollar och gör om svaret från GitHub innan appen använder det.
+
+Alternativet: Att använda svaret direkt i github-live.ts, utan att kolla det.
+
+Varför: Svaret kommer utifrån och kan sakna fält, till exempel login. Då får man ett tydligt fel i stället för att sidan går sönder. Resten av appen ser bara appens egna namn, som days och repos, inte GitHubs.
+
+### Bryan
+
+Vad vi valde: Att visa statistiken direkt och uppdatera sammanfattningen separat när skribenten svarar.
+
+Alternativet: Att vänta på både statistiken och sammanfattningen innan hela vyn visas.
+
+Varför: Användaren behöver inte vänta på AI:n för att se statistiken. Om skribenten inte svarar visas ett felmeddelande samtidigt som statistiken fortfarande är tillgänglig.
+
+### Lumi
+
+**Vad vi valde:** 
+- **A1:** `stats.ts` innehåller rena funktioner (`findBestDay`, `findMostUsedLanguage`, `findLongestRun`, `total`) som beräknar statistisk fakta utifrån de passerade `year.repos[/days]` och returnerar det till anroparen i den rätta datatypen. En validering av parametrar sker inom varje statistikfunktion och vid felaktig data kastas ett felmeddelande till anroparen.
+```ts
+function findBestDay(days: Day[]): Day 
+function findLongestRun(days: Day[]): number
+function findMostUsedLanguage(repos: Repo[]): string
+function total(days: Day[]): number
+``` 
+- **A2:** `processYear` är en wrapper-funktion som anropar `stats`-funktionerna och validerar svaren där var enskilt svar kan vara `null` (vid felkast) eller sin respektive datatyp (vid lyckad return). Dessa svar lagras inom interface:t `YearStats` och returneras till anroparen.
+```ts
+interface YearStats {
+  bestDay: string | null,
+  topLanguage: string | null
+  longestStreak: number,
+  totalCommits: number
+}
 ```
-src/
-  domain/
-    year.ts            typerna: Year, Day och Repo
-    stats.ts           statistiken, med rena funktioner. Än så länge bara antalet bidrag
-    ports.ts           portarna: GitHubSource och Writer. Porten för de sparade åren skriver ni
-    login.ts           kontrollerar ett användarnamn
-  data/
-    github-fake.ts     en falsk adapter med ett påhittat år
-  ui/
-    router.ts          översätter adressen till en vy
-    render.ts          ritar sidan
-  main.ts              kopplar ihop delarna och väljer adapter
-netlify/functions/
-  github.ts            har GitHub-token och hämtar året
-  summary.ts           har nyckeln till OpenRouter och ber modellen skriva en text
+> `processYear` tar svaret `Day.datum` och skriver in det i`bestDay` (därmed blir typen `string` istället för `Day` som returneras från `findBestDay`.
+- **A3:** `main` tar fram `Year`-datan från Github live eller använder mock-datan. `year` passeras sedan till `processYear` som anropar vidare `stats`-funktionerna och returnerar `YearStats`. Var enskild statistisk fakta passeras sedan till `renderYear` vid anrop som antingen `null` eller sin rätta datatyp.
+- **A4:** `renderYear` validerar de statistiska parametrarna och renderar beräknad data i paragrafer och feltext vid saknad data (`null`).
+```ts
+function renderYear(
+  root: HTMLElement,
+  login: string,
+  total: number,
+  bestDay: string | null,
+  topLanguage: string | null,
+  longestRun: number,
+  onSave: () => void,
+): (summary: string) => void
 ```
+***CI/CD***
+- **A5:** `test_stats.ts` innehåller olika testfall (`normal`, `zero_commits`, ... ) som validerar `stats`-funktionerna. En egen assert-funktion som tar emot en expression som ska kontrolleras används och vid felaktig output kastas ett fel.
+```ts
+function assert(target: unknown, output: unknown, operation: ComparisonOperator, value: unknown): void
+```
+- **A6:** `test_all.ts` importerar och kör `test_stats.ts`. `npm run test` kör alla tester.
+- **A7:** `typecheck.yml` innehåller en workflow som kontrollerar hur valid typescript koden vid push/merge till `dev`/`main` är.
 
-Filerna är korta med flit. Läs dem alla första dagen. [kom-igang.md](docs/kom-igang.md) har en fråga till varje fil.
+**Alternativet:**
+- `stats`-funktionerna kastar inte fel och istället returnerar felkoder som sedan valideras inom `renderYear`.
+- `main` anropar `stats`-funktionerna och tar enskilda värden och passerar till `renderYear` utan validering.
 
-## Vägen genom appen
+**Varför:**
+|Beslut|Kod|Motivering |
+|--|--|--|
+| Rena funktioner inom `stats` som beräknar statistisk fakta med validering och linjära sökningar och kastar fel vid invalid data. | A1 | Det finns inte behov av något mer än rena funktioner. En linjär sökning användes eftersom vi itererar datan kronologiskt och för att beräkna summor (inte för att hitta specifika värden). Felkast används eftersom det är ineffektivt att returnera felkoder då dessa behöver kontrolleras där ett felkast leder till handling och korrigering. |
+| `processYear` och `YearStats` | A2 | En wrapper-funktion användes eftersom flera anrop och validering inom `main` kan leda till högre komplexitet och merge conflicts. Kompartmentalisering hjälper att hålla koden strukturerad där olika funktioner/moduler har eget ansvar. `YearStats` används för att returnera datan från stacken till anroparen.
+| `main` tar fram årsdatan och beräknar via `stats` och passerar enskilda fält till `renderYear` | A3 |  |
+| `renderYear` validerar statistiska parametrar och renderar antingen hittad fakta eller feltext | A4 | Rendering bör hanteras av `render` modulen och inte någon annan, därmed tas faktatext/feltext fram här och renderas på användarens skärm. Validering sker här eftersom `main` kan passera `null` värden vid fel.
+| `test_stats` och `assert` | A5 | Testfall användes vid utveckling och kvalitetskontroll av `stats` funktionerna. Detta för att säkerställa att algoritmerna kan korrekt hantera olika kantfall. En egen assert funktion skrevs eftersom uppgiften var begränsad till de ramverk som fanns tillgängliga (javascript/typescript har inga TDD-ramverk inbyggda ur min kunskap).
+| `test_all` | A6 | En central funktion som anropar alla eventuella testmoduler gör TDD enklare då du behöver inte köra alla tester individuellt.
+| `typecheck` workflow | A7 | En workflow (`typecheck.yml`) skapades för att säkerställa att åtminstone all kod som mergas/pushas till `dev` eller `main` är korrekt typescript. Detta fångar upp fel tidigt och gör undviker problematik framöver.
 
-1. Användaren skriver ett namn i formuläret (`ui/render.ts`).
-2. Adressen blir `/#/u/anna`. Routern visar rätt vy (`ui/router.ts`).
-3. `main.ts` kontrollerar namnet och ber GitHub-källan om året.
-4. Källan är den falska adaptern. Den uppfyller porten `GitHubSource`.
-5. Domänen räknar fram antalet bidrag (`domain/stats.ts`).
-6. Vyn visar siffran.
+### Raul
 
-## Det här bygger ni
+Vad vi valde: Vi valde att spara året i localStorage i porten savedYears.
 
-Fyra delar. Varje del går genom flera mappar, så alla i gruppen skriver kod i både `domain/`, `data/` och `ui/`, och alla skriver minst en adapter. Är ni tre i gruppen delar ni på den fjärde delen.
+Alternativet: Vi sparar bara användarnamnet och hämtar året när listan visas.
 
-**Första dagen:** följ [kom-igang.md](docs/kom-igang.md). Där lägger ni till en siffra hela vägen tillsammans innan ni delar upp er, och varje del har ett första litet steg.
+Varför: Varför: För att listan då kan visa antalet bidrag direkt utan att göra nya anrop till GitHub. Det dåliga är att siffran inte uppdateras förrän man sparar året igen. Det som sparas i localStorage kontrolleras i saved-local.ts eftersom man kan ändra det i DevTools.
 
-### 1. GitHub på riktigt
+## Buggen vi hittade
 
-- `data/github-live.ts`: en adapter som uppfyller `GitHubSource`. Den anropar `/api/github?login=anna`.
-- Svaret är `unknown`. Kontrollera det och översätt det till domänens `Year`, till exempel i en egen fil `data/parse-github.ts`.
-- Välj adapter i `main.ts`. Kommentaren där visar hur.
-
-Vad funktionen svarar, och vilka fel som kan komma, står i [funktionerna.md](docs/funktionerna.md#get-apigithub). Öppna `/api/github?login=ditt-namn` i webbläsaren och titta på svaret innan ni börjar.
-
-Svaret använder GitHubs namn. Appens namn står i `domain/year.ts`: `contributionDays` blir `days`, `contributionCount` blir `count`, och så vidare. Översättningen sker på ett ställe, i adaptern, så att resten av appen aldrig ser GitHubs namn.
-
-Går något fel svarar funktionen med en felstatus och `{ "error": "..." }`. Visa felet för användaren.
-
-Ni behöver en GitHub-token för att prova, se [Nycklarna](#nycklarna).
-
-Varför en funktion, när GitHub har ett API som svarar utan token? Det API:et har inga bidrag dag för dag. De finns bara i GitHubs GraphQL-API, och det kräver en token. Funktionen har token och frågar GraphQL åt er. Ni behöver inte kunna GraphQL: för er adapter är `/api/github` en vanlig adress som svarar med JSON.
-
-### 2. Skribenten
-
-- I domänen: en funktion som gör statistiken till meningar med fakta, till exempel `"anna gjorde 412 bidrag under 2026."`
-- `data/writer-fake.ts`: en adapter som uppfyller `Writer` och svarar med en färdig text. Använd den nästan hela tiden. Gratismodellen tillåter bara 50 anrop per dag.
-- `data/writer-live.ts`: en adapter som skickar `POST /api/summary` med `{ "facts": ["...", "..."] }`. Den får tillbaka `{ "text": "..." }`, eller `{ "error": "..." }` om något gick fel. Kontrollera att `text` verkligen är en sträng. Mer i [funktionerna.md](docs/funktionerna.md#post-apisummary).
-- I vyn: visa texten. Om modellen inte svarar ska statistiken ändå synas.
-
-### 3. Statistiken
-
-- I `domain/stats.ts`: minst den bästa dagen, den längsta sviten och det mest använda språket. Rena funktioner, som `total`.
-- Det falska året är så litet att ni kan räkna ut svaren i huvudet. Svaren står i en kommentar i `data/github-fake.ts`.
-- I vyn: visa siffrorna. Hur det ska se ut bestämmer ni. [vyer.md](docs/vyer.md) visar hur en komponent kan se ut.
-
-### 4. De sparade åren
-
-- I `domain/ports.ts`: en port för sparade år. Ni bestämmer själva hur den ser ut. Vad behöver appen kunna göra med listan? Ska ni spara bara namnet, eller hela året?
-- `data/saved-local.ts`: en adapter som sparar i `localStorage`. Det som läses därifrån är data utifrån. `JSON.parse` kan kasta ett fel, och användaren kan ändra värdet i DevTools.
-- I vyn: en knapp som sparar året, och en sida som listar de sparade åren. Hur en knapp säger till `main.ts` står i [vyer.md](docs/vyer.md#vyn-säger-till-när-något-händer).
-- I `main.ts`: en tredje väg, till exempel `/sparade`, och en länk dit. Se [routern.md](docs/routern.md#lägga-till-en-väg).
-
-## Reglerna
-
-- `domain/` importerar ingenting från `data/` eller `ui/`.
-- `ui/` importerar ingenting från `data/`.
-- Bara `main.ts` känner till alla delar.
-
-ESLint kontrollerar reglerna. Prova att importera något från `data/` i `domain/stats.ts` och kör `npm run check`.
-
-## Nycklarna
-
-Nycklarna ligger i `.env`, utan `VITE_` först. Då når de bara servern och hamnar aldrig i webbläsaren.
-
-1. Skapa en token på GitHub under Settings > Developer settings > Personal access tokens > Fine-grained. Inga extra rättigheter behövs. Sätt ett kort utgångsdatum.
-2. Skapa ett gratiskonto på OpenRouter och en API-nyckel. Lägg inte in några krediter.
-3. Kopiera `.env.example` till `.env` och fyll i båda.
-4. Starta om `npm run dev`.
-
-Varje person skapar sina egna nycklar. Ingen delar sina, och `.env` checkas aldrig in.
-
-Webbläsaren anropar bara våra egna funktioner, `/api/github` och `/api/summary`. Lokalt kör Vite funktionerna åt oss, se `vite.config.ts`. Den filen behöver ni inte ändra. På Netlify körs samma filer som serverless-funktioner.
-
-Kontrollera själv: kör `npm run build` och sök efter nycklarna i `dist/`. De ska inte finnas där.
-
-## Publicera på Netlify
-
-1. Koppla gruppens repo till Netlify.
-2. Lägg in `GITHUB_TOKEN` och `OPENROUTER_API_KEY` under Environment variables i Netlify.
-3. Netlify bygger med `npm run build`. Regeln i `netlify.toml` skickar `/api/...` till funktionerna.
+- [Sidan visade ingen data när alla dagar hade 0 bidrag](https://github.com/Daniel-Ringel/u07-group3/issues/9)
+- [longestRun räknade fel längsta svit](https://github.com/Daniel-Ringel/u07-group3/issues/10)
