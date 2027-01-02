@@ -1,4 +1,7 @@
 import { githubFake } from "./data/github-fake";
+import { githubLive } from "./data/github-live";
+import { writerFake } from "./data/writer-fake";
+import { writerLive } from "./data/writer-live";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
 import { total, findBestDay, findLongestRun, findMostUsedLanguage } from "./domain/stats";
@@ -25,7 +28,11 @@ import { savedLocal } from "./data/saved-local";
 //   const github: GitHubSource = live ? githubLive : githubFake;
 //
 // Samma sak gäller skribenten och de sparade åren.
-const github: GitHubSource = githubFake;
+
+// Med ?live i adressen används den riktiga GitHub-adaptern, annars den falska.
+const live = new URLSearchParams(location.search).has("live");
+const github: GitHubSource = live ? githubLive : githubFake;
+const writer: Writer = live ? writerLive : writerFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -94,6 +101,7 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året …");
   try {
+    renderYear(app, year.login, contributions, best, language, streak);
     const year: Year = await github.getYear(login)
     const yearStats: YearStats = await processYear(year)
     const contributions = yearStats.totalCommits
@@ -101,9 +109,39 @@ async function showYear(params: Params): Promise<void> {
     const language = yearStats.topLanguage
     const streak = yearStats.longestStreak
     
-    renderYear(app, year.login, contributions, best, language, streak);
+    const showSummary = renderYear(
+      app,
+      year.login,
+      contributions,
+      best,
+      language,
+      streak,
+      () => savedLocal.save(year),
+    );
+
+    try {
+      const facts = buildFacts(
+        year.login,
+        contributions,
+        best,
+        language,
+        streak,
+      );
+
+      const summary = await writer.write(facts);
+      showSummary(summary);
+    } catch (error) {
+      showSummary(
+        error instanceof Error
+          ? error.message
+          : "Sammanfattningen kunde inte hämtas.",
+      );
+    }
   } catch (error) {
-    renderError(app, error instanceof Error ? error.message : "Något gick fel.");
+    renderError(
+      app,
+      error instanceof Error ? error.message : "Något gick fel.",
+    );
   }
 }
 
@@ -119,6 +157,11 @@ startRouter(
   [
     { path: "/", view: showForm },
     { path: "/u/:login", view: showYear },
+    { path: "/sparade", view: showSaved },
   ],
   showNotFound,
 );
+
+function showSaved(): void {
+  renderSaved(app, savedLocal.list());
+}
