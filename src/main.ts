@@ -1,6 +1,7 @@
 import { githubFake } from "./data/github-fake";
 import { githubLive } from "./data/github-live";
 import { writerFake } from "./data/writer-fake";
+import { writerLive } from "./data/writer-live";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
 import { total, bestDay, longestRun, mostUsedLanguage } from "./domain/stats";
@@ -30,7 +31,7 @@ import { savedLocal } from "./data/saved-local";
 // Med ?live i adressen används den riktiga GitHub-adaptern, annars den falska.
 const live = new URLSearchParams(location.search).has("live");
 const github: GitHubSource = live ? githubLive : githubFake;
-const writer: Writer = writerFake;
+const writer: Writer = live ? writerLive : writerFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
