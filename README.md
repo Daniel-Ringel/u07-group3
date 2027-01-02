@@ -42,11 +42,11 @@ Projektet har inga paket som skickas till webbläsaren. Vi använder TypeScript 
 
 ### Daniel
 
-Vad vi valde:
+Vad vi valde: parse-github.ts kollar och gör om svaret från GitHub innan appen använder det.
 
-Alternativet:
+Alternativet: Att använda svaret direkt i github-live.ts, utan att kolla det.
 
-Varför:
+Varför: Svaret kommer utifrån och kan sakna fält, till exempel login. Då får man ett tydligt fel i stället för att sidan går sönder. Resten av appen ser bara appens egna namn, som days och repos, inte GitHubs.
 
 ### Bryan
 
@@ -74,4 +74,5 @@ Varför:
 
 ## Buggen vi hittade
 
-(fyll i)
+- [Sidan visade ingen data när alla dagar hade 0 bidrag](https://github.com/Daniel-Ringel/u07-group3/issues/9)
+- [longestRun räknade fel längsta svit](https://github.com/Daniel-Ringel/u07-group3/issues/10)
