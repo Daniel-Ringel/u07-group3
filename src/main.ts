@@ -50,15 +50,17 @@ function goToYear(login: string): void {
 
 interface YearStats {
   bestDay: string | null,
-  mostUsedLanguage: string | null
-  longestRun: number
+  topLanguage: string | null
+  longestStreak: number,
+  totalCommits: number
 }
 
 async function processYear(year: Year): Promise<YearStats> {
   const yearStats: YearStats = {
     bestDay: null,
-    mostUsedLanguage: null,
-    longestRun: 0
+    topLanguage: null,
+    longestStreak: 0,
+    totalCommits: 0
   }
   
   // Hitta bästa dagen och hantera fel
@@ -70,16 +72,16 @@ async function processYear(year: Year): Promise<YearStats> {
   
   // Hitta mest frekventa språket och hantera fel
   try {
-    yearStats.mostUsedLanguage = findMostUsedLanguage(year.repos)
+    yearStats.topLanguage = findMostUsedLanguage(year.repos)
   } catch {
-    yearStats.mostUsedLanguage = null
+    yearStats.topLanguage = null
   }
   
   // Hitta den längsta commit-streaken och hantera fel
   try {
-    yearStats.longestRun = findLongestRun(year.days)
+    yearStats.longestStreak = findLongestRun(year.days)
   } catch {
-    yearStats.longestRun = 0
+    yearStats.longestStreak = 0
   }
   
   return yearStats
@@ -94,8 +96,12 @@ async function showYear(params: Params): Promise<void> {
   try {
     const year: Year = await github.getYear(login)
     const yearStats: YearStats = await processYear(year)
+    const contributions = yearStats.totalCommits
+    const best = yearStats.bestDay
+    const language = yearStats.topLanguage
+    const streak = yearStats.longestStreak
     
-    renderYear(app, year.login, total(year.days), yearStats.bestDay, yearStats.mostUsedLanguage, yearStats.longestRun);
+    renderYear(app, year.login, contributions, best, language, streak);
   } catch (error) {
     renderError(app, error instanceof Error ? error.message : "Något gick fel.");
   }
