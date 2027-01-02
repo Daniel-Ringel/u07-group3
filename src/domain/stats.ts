@@ -60,7 +60,7 @@ export function findLongestRun(days: Day[]): number {
 
 export function findMostUsedLanguage(repos: Repo[]): string {
   if(repos.length == 0) {
-    return "NO_REPOS"
+    throw new Error("No repositories found")
   }
   const foundLanguages: Record<string,number> = {};
   repos.forEach((repo) => {
@@ -87,7 +87,7 @@ export function findMostUsedLanguage(repos: Repo[]): string {
   }
   
   if(!topLanguage) {
-    return "NOT_FOUND"
+    throw new Error("No top language found")
   }
 
   return topLanguage.language
