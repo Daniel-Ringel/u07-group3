@@ -91,6 +91,13 @@ async function processYear(year: Year): Promise<YearStats> {
     yearStats.longestStreak = 0
   }
   
+  // Hitta antalet commits
+  try {
+    yearStats.totalCommits = total(year.days)
+  } catch {
+    yearStats.totalCommits = 0
+  }
+  
   return yearStats
 }
 
