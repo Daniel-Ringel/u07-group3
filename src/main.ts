@@ -4,6 +4,7 @@ import { writerFake } from "./data/writer-fake";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
 import { total, bestDay, longestRun, mostUsedLanguage } from "./domain/stats";
+import { buildFacts } from "./domain/facts";
 import {
   renderError,
   renderForm,
@@ -60,18 +61,30 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året …");
   try {
     const year = await github.getYear(login);
+    const contributions = total(year.days);
+    const best = bestDay(year.days);
+    const language = mostUsedLanguage(year.repos);
+    const streak = longestRun(year.days);
     const showSummary = renderYear(
       app,
       year.login,
-      total(year.days),
-      bestDay(year.days),
-      mostUsedLanguage(year.repos),
-      longestRun(year.days),
+      contributions,
+      best,
+      language,
+      streak,
       () => savedLocal.save(year),
     );
 
     try {
-      const summary = await writer.write([]);
+      const facts = buildFacts(
+        year.login,
+        contributions,
+        best,
+        language,
+        streak,
+      );
+
+      const summary = await writer.write(facts);
       showSummary(summary);
     } catch {
       showSummary("Sammanfattningen kunde inte hämtas.");
