@@ -1,66 +1,68 @@
 /**
- * @fileoverview Github Statistik
+ * @fileoverview Beräknar årsstatistik från github-data
  * @module src/domain/stats
  * @requires 
- * @see {@link doc/stats}
- * @author @lumiwyou
+ * @see {@link docs/module/stats}
+ * @author Lumi Hyväri <lumi.hyvari@gmail.com>
  */
 
 import type { Day, Repo } from "./year";
-import type { Dictionary } from "./types";
 
-// Statistiken räknas fram här, med rena funktioner:
-// samma data in ger alltid samma svar ut.
-//
-// Startrepot räknar fram en enda sak: antalet bidrag. Resten skriver ni,
-// till exempel den bästa dagen, den längsta sviten och det mest använda språket.
-
-export function bestDay(days: Day[]): string {
-  if(days.length == 0) {
-    return "NO_DAYS"
+/**
+ * Hittar den bästa dagen genom linjär sökning efter maxvärde (max-commits)
+ *
+ * @param days En array av dagar (indata)
+ * @returns Den bästa dagen
+ */
+export function findBestDay(days: Day[]): Day {
+  // Validera input
+  if(!days || days.length == 0) {
+    throw new Error("Inga dagar passerades till findBestDay")
   }
-  if(total(days) == 0) {
-    return "NO_COMMITS"
-  }
-  let foundBestDay: Day = days[0];
-  days.forEach((day) => {
-    // Om day.count är högre eller lika med foundBestDay.count tar den över
-    // Den sista med lika eller högre tar över sist.
-    if(day.count >= foundBestDay.count) {
-      foundBestDay = day
-    }
-  })
-  return foundBestDay.date
+  
+  // Linjär sökning efter maxvärde med .reduce()
+  const foundBestDay: Day = days.reduce((currentBestDay, currentDay) => {
+    // Använder ternary operators för att returnera den nuvarande bästa dagen till callback
+    // Om currentBestDay är högre eller lika med currentDay returneras den, annars currentDay.
+    // Använder >= för att forcera kronologisk ordning där den första bästa dagen förblir den bästa dagen tills slut.
+    return (currentBestDay && currentBestDay.count >= currentDay.count) ? currentBestDay : currentDay
+  }, days[0])
+  
+  return foundBestDay
 }
 
-export function longestRun(days: Day[]): number {
-  let currentRun: number = 0;
-  let longestRun: number = 0;
-  days.forEach((day) => {
-    // Kontrollera om en commit gjordes
-    if(day.count > 0) {
-      // Förläng svit
+export function findLongestRun(days: Day[]): number {
+  let longestRun: number = 0
+  let currentRun: number = 0
+  
+  // Linjär sökning efter maxvärde med .forEach()
+  days.forEach((currentDay) => {
+    // Om det har gjorts commits på denna dagen
+    if(currentDay.count > 0) {
+      // Då förlänger vi den nuvarande sviten
       currentRun++
     }
     
-    // Om nuvarande svit längre än längsta svit, ersätt
+    // Samtidigt kontrollerar vi om nuvarande sviten är längre än den högsta
     if(currentRun > longestRun) {
+      // Om så, då tar den över
       longestRun = currentRun
     }
     
-    // Återställ om slut på svit (ingen commit gjordes)
-    if(day.count <= 0) {
+    // Om ingen commit har gjorts, då återställs räknaren för den nuvarande sviten (sviten tar slut)
+    if(currentDay.count == 0) {
       currentRun = 0
     }
   })
+  
   return longestRun
 }
 
-export function mostUsedLanguage(repos: Repo[]): string {
+export function findMostUsedLanguage(repos: Repo[]): string {
   if(repos.length == 0) {
-    return "NO_REPOS"
+    throw new Error("No repositories found")
   }
-  const foundLanguages: Dictionary<number> = {};
+  const foundLanguages: Record<string,number> = {};
   repos.forEach((repo) => {
     if(!repo.language) {
       repo.language = "unknown"
@@ -85,7 +87,7 @@ export function mostUsedLanguage(repos: Repo[]): string {
   }
   
   if(!topLanguage) {
-    return "NOT_FOUND"
+    throw new Error("No top language found")
   }
 
   return topLanguage.language

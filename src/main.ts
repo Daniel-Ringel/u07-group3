@@ -4,7 +4,7 @@ import { writerFake } from "./data/writer-fake";
 import { writerLive } from "./data/writer-live";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
-import { total, bestDay, longestRun, mostUsedLanguage } from "./domain/stats";
+import { total, findBestDay, findLongestRun, findMostUsedLanguage } from "./domain/stats";
 import { buildFacts } from "./domain/facts";
 import {
   renderError,
@@ -15,6 +15,7 @@ import {
   renderSaved,
 } from "./ui/render";
 import { navigate, startRouter, type Params } from "./ui/router";
+import type { Year } from "./domain/year"
 import { savedLocal } from "./data/saved-local";
 
 // main.ts är den enda filen som känner till alla delar.
@@ -54,6 +55,52 @@ function goToYear(login: string): void {
 
 // --- Vägen "/u/:login": någons år ---
 
+interface YearStats {
+  bestDay: string | null,
+  topLanguage: string | null
+  longestStreak: number,
+  totalCommits: number
+}
+
+async function processYear(year: Year): Promise<YearStats> {
+  const yearStats: YearStats = {
+    bestDay: null,
+    topLanguage: null,
+    longestStreak: 0,
+    totalCommits: 0
+  }
+  
+  // Hitta bästa dagen och hantera fel
+  try {
+    yearStats.bestDay = findBestDay(year.days).date
+  } catch {
+    yearStats.bestDay = null
+  }
+  
+  // Hitta mest frekventa språket och hantera fel
+  try {
+    yearStats.topLanguage = findMostUsedLanguage(year.repos)
+  } catch {
+    yearStats.topLanguage = null
+  }
+  
+  // Hitta den längsta commit-streaken och hantera fel
+  try {
+    yearStats.longestStreak = findLongestRun(year.days)
+  } catch {
+    yearStats.longestStreak = 0
+  }
+  
+  // Hitta antalet commits
+  try {
+    yearStats.totalCommits = total(year.days)
+  } catch {
+    yearStats.totalCommits = 0
+  }
+  
+  return yearStats
+}
+
 async function showYear(params: Params): Promise<void> {
   // Adressen är data utifrån. Ett ogiltigt namn ger "Sidan finns inte".
   const login = params.login;
@@ -61,11 +108,13 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året …");
   try {
-    const year = await github.getYear(login);
-    const contributions = total(year.days);
-    const best = bestDay(year.days);
-    const language = mostUsedLanguage(year.repos);
-    const streak = longestRun(year.days);
+    const year: Year = await github.getYear(login)
+    const yearStats: YearStats = await processYear(year)
+    const contributions = yearStats.totalCommits
+    const best = yearStats.bestDay
+    const language = yearStats.topLanguage
+    const streak = yearStats.longestStreak
+    
     const showSummary = renderYear(
       app,
       year.login,
